@@ -2,6 +2,8 @@
 
 Aplikasi Daftar Tugas ini saya buat saat belajar menggunakan Kiro di Dicoding, pada program AWS AI Academy. Proyek ini adalah hasil belajar saya memahami cara membuat aplikasi web sederhana dengan bantuan AI coding assistant, mulai dari menyusun kebutuhan, membuat tampilan, sampai menguji fiturnya dengan Vitest.
 
+**Demo langsung:** https://tangtingtung232.github.io/to-do-list-app/
+
 
 # Daftar Tugas (Todolist App)
 
