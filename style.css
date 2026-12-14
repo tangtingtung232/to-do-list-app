@@ -1,0 +1,849 @@
+/* style.css — Todolist App styles
+ *
+ * Vanilla CSS, no preprocessor/framework. Styling untuk komponen:
+ * Task_Form, Task_Item (mode normal & edit), task list, filter bar,
+ * summary, pesan kosong, pesan error inline, banner peringatan, toast.
+ *
+ * Catatan aksesibilitas:
+ *   - Kontras warna memadai (teks gelap di atas latar terang).
+ *   - State fokus yang terlihat (:focus-visible) pada elemen interaktif.
+ *   - Target sentuh minimum ~44px untuk tombol/kontrol.
+ *   - Utilitas .visually-hidden untuk label screen-reader.
+ */
+
+/* ---------------------------------------------------------------------------
+ * Design tokens
+ * ------------------------------------------------------------------------- */
+:root {
+  --color-bg: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-text: #1e293b;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-contrast: #ffffff;
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+
+  --color-success: #16a34a;
+
+  --color-error-text: #b91c1c;
+  --color-error-bg: #fef2f2;
+
+  --color-warning-bg: #fef3c7;
+  --color-warning-border: #f59e0b;
+  --color-warning-text: #78350f;
+
+  --color-focus-ring: #2563eb;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.18);
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+
+  --touch-target: 44px;
+
+  --font-stack: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+
+  /* -------------------------------------------------------------------------
+   * Neobrutalism design tokens
+   * ----------------------------------------------------------------------- */
+
+  /* Warna */
+  --nb-black: #000000;
+  --nb-white: #ffffff;
+  --nb-bg: #faf7f0;
+  --nb-yellow: #ffe500;
+  --nb-pink: #ff5c8a;
+  --nb-cyan: #38bdf8;
+  --nb-green: #22c55e;
+  --nb-red: #ef4444;
+  --nb-muted: #6b7280;
+
+  /* Border & bayangan khas Neobrutalism */
+  --nb-border-width: 3px;
+  --nb-border: var(--nb-border-width) solid var(--nb-black);
+  --nb-radius: 6px; /* sudut sedikit membulat, tetap tegas */
+  --nb-shadow: 4px 4px 0 var(--nb-black); /* hard shadow, tanpa blur */
+  --nb-shadow-lg: 6px 6px 0 var(--nb-black);
+  --nb-shadow-press: 2px 2px 0 var(--nb-black); /* bayangan saat ditekan */
+
+  /* Tipografi */
+  --nb-font: "Arial Black", "Helvetica Neue", system-ui, sans-serif;
+  --nb-weight-bold: 700;
+  --nb-weight-heavy: 900;
+}
+
+/* ---------------------------------------------------------------------------
+ * Reset / base
+ * ------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--nb-font);
+  color: var(--color-text);
+  background-color: var(--nb-bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Visible focus indicator on all interactive elements */
+:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------------------------------------------------------------------------
+ * Neobrutalism base patterns — kartu & tombol
+ *
+ * Pola dasar yang menjadi fondasi seluruh elemen bergaya Neobrutalism:
+ * border hitam tebal + hard shadow (tanpa blur). Elemen lain (form, task item,
+ * filter tabs, summary) membangun di atas pola ini.
+ * ------------------------------------------------------------------------- */
+
+/* Kartu / permukaan dasar */
+.nb-card {
+  background: var(--nb-white);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow); /* hard shadow, tanpa blur */
+}
+
+/* Tombol dasar dengan interaksi "press" */
+.nb-button {
+  font-family: var(--nb-font);
+  font-weight: var(--nb-weight-bold);
+  text-transform: uppercase;
+  color: var(--nb-black);
+  background: var(--nb-yellow);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+/* Hover: elemen sedikit terangkat (bayangan membesar, geser berlawanan arah) */
+.nb-button:hover {
+  box-shadow: var(--nb-shadow-lg);
+  transform: translate(-1px, -1px);
+}
+
+/* Efek ditekan: elemen bergeser mengikuti arah bayangan */
+.nb-button:active {
+  box-shadow: var(--nb-shadow-press);
+  transform: translate(2px, 2px);
+}
+
+/* Fokus keyboard yang jelas: pergeseran bayangan/transform + outline tegas.
+ * Menimpa aturan :focus-visible global agar konsisten dengan gaya Neobrutalism. */
+.nb-button:focus-visible {
+  outline: var(--nb-border-width) solid var(--nb-black);
+  outline-offset: 2px;
+  box-shadow: var(--nb-shadow-lg);
+  transform: translate(-1px, -1px);
+}
+
+/* ---------------------------------------------------------------------------
+ * Accessibility utility: visually hidden (screen-reader only label)
+ * ------------------------------------------------------------------------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Layout
+ * ------------------------------------------------------------------------- */
+#app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg) var(--space-xl);
+}
+
+header {
+  text-align: center;
+  margin-bottom: var(--space-lg);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+/* ---------------------------------------------------------------------------
+ * Header illustration — buku + pena (Neobrutalism)
+ *
+ * Ilustrasi SVG dekoratif di bawah judul, ditengahkan dan proporsional.
+ * Mengikuti bahasa visual proyek: garis hitam tebal + hard shadow tanpa blur,
+ * memakai warna aksen (--nb-cyan, --nb-pink, --nb-yellow). Skala mengecil
+ * otomatis pada layar sempit lewat width responsif + max-width.
+ * ------------------------------------------------------------------------- */
+.header-illustration {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-md);
+}
+
+.hero-art {
+  width: 55%;
+  max-width: 220px;
+  height: auto;
+  display: block;
+  /* Hard shadow khas Neobrutalism (tanpa blur) di seluruh ilustrasi. */
+  filter: drop-shadow(4px 4px 0 var(--nb-black));
+}
+
+/* Outline hitam tebal yang konsisten pada seluruh bentuk SVG. */
+.hero-art path,
+.hero-art rect,
+.hero-art polygon,
+.hero-art circle {
+  stroke: var(--nb-black);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+/* Garis teks pada halaman buku: lebih tipis dari outline bentuk. */
+.hero-art line {
+  stroke: var(--nb-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Titik nib pena tidak perlu outline tambahan. */
+.hero-art .art-pen circle {
+  stroke-width: 0;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+main section {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Notification banner (localStorage unavailable / load error)
+ * ------------------------------------------------------------------------- */
+.notification-banner {
+  /* Banner peringatan Neobrutalism: lebar penuh, kontras tinggi.
+   * Latar kuning tegas, teks hitam tebal, border hitam tebal, hard shadow lg. */
+  width: 100%;
+  background-color: var(--nb-yellow);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  color: var(--nb-black);
+  font-family: var(--nb-font);
+  font-weight: var(--nb-weight-bold);
+  font-size: 0.95rem;
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-lg);
+  box-shadow: var(--nb-shadow-lg); /* hard shadow, tanpa blur */
+}
+
+/* Respect the [hidden] attribute toggled by JS */
+.notification-banner[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Task form — Neobrutalism
+ *
+ * Wadah form memakai pola kartu (.nb-card): border hitam tebal + hard shadow.
+ * Input judul dan tombol tambah mengikuti panduan design.md "Task_Form".
+ * ------------------------------------------------------------------------- */
+#task-form {
+  background: var(--nb-white);
+  padding: var(--space-lg);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow); /* hard shadow, tanpa blur */
+}
+
+.form-group {
+  display: flex;
+  gap: var(--space-md);
+  align-items: stretch;
+}
+
+/* Input judul: latar putih, border hitam tebal, hard shadow, font tebal */
+#task-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-md);
+  font-family: var(--nb-font);
+  font-size: 1rem;
+  font-weight: var(--nb-weight-bold);
+  color: var(--nb-black);
+  background: var(--nb-white);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+#task-input::placeholder {
+  color: var(--nb-muted);
+  font-weight: var(--nb-weight-bold);
+}
+
+/* Saat fokus: geser mengikuti arah bayangan + perkecil bayangan (kesan ditekan).
+ * Menimpa aturan :focus-visible global agar konsisten dengan gaya Neobrutalism. */
+#task-input:focus-visible {
+  outline: none;
+  box-shadow: var(--nb-shadow-press);
+  transform: translate(2px, 2px);
+}
+
+/* Tombol tambah: pola .nb-button, aksen kuning, teks uppercase tebal.
+ * (Elemen juga membawa class .nb-button; aturan ini menjaga konsistensi
+ * jika hanya id yang tersedia.) */
+#add-task-btn {
+  flex: 0 0 auto;
+  min-height: var(--touch-target);
+  min-width: 88px;
+  padding: 0 var(--space-lg);
+  font-family: var(--nb-font);
+  font-size: 1rem;
+  font-weight: var(--nb-weight-bold);
+  text-transform: uppercase;
+  color: var(--nb-black);
+  background: var(--nb-yellow);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+#add-task-btn:hover {
+  box-shadow: var(--nb-shadow-lg);
+  transform: translate(-1px, -1px);
+}
+
+#add-task-btn:active {
+  box-shadow: var(--nb-shadow-press);
+  transform: translate(2px, 2px);
+}
+
+#add-task-btn:focus-visible {
+  outline: var(--nb-border-width) solid var(--nb-black);
+  outline-offset: 2px;
+  box-shadow: var(--nb-shadow-lg);
+  transform: translate(-1px, -1px);
+}
+
+/* ---------------------------------------------------------------------------
+ * Inline error message (form & edit mode share .error-message) — Neobrutalism
+ *
+ * Teks merah tebal di bawah input, dengan blok latar merah lembut berborder
+ * hitam tebal untuk kontras tinggi khas Neobrutalism.
+ * ------------------------------------------------------------------------- */
+.error-message {
+  margin: var(--space-md) 0 0;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--nb-red);
+  font-family: var(--nb-font);
+  font-size: 0.9rem;
+  font-weight: var(--nb-weight-bold);
+  background: #fff0f0; /* latar merah lembut */
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow-press);
+}
+
+.error-message[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Filter bar — Neobrutalism (active-filter visual indicator — requirement 6.2)
+ *
+ * Tiga tombol filter berderet, masing-masing mengikuti pola .nb-button
+ * (border hitam tebal + hard shadow). Tab tidak aktif berlatar putih; tab
+ * aktif berlatar --nb-pink dan tampak "tertekan/terpilih" dengan
+ * --nb-shadow-press + translate(2px, 2px).
+ * ------------------------------------------------------------------------- */
+#filter-bar {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.filter-btn {
+  flex: 1 1 0;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-md);
+  font-family: var(--nb-font);
+  font-size: 0.95rem;
+  font-weight: var(--nb-weight-bold);
+  text-transform: uppercase;
+  color: var(--nb-black);
+  background: var(--nb-white);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease,
+    background-color 80ms ease;
+}
+
+.filter-btn:hover {
+  box-shadow: var(--nb-shadow-lg);
+  transform: translate(-1px, -1px);
+}
+
+.filter-btn:active {
+  box-shadow: var(--nb-shadow-press);
+  transform: translate(2px, 2px);
+}
+
+.filter-btn:focus-visible {
+  outline: var(--nb-border-width) solid var(--nb-black);
+  outline-offset: 2px;
+  box-shadow: var(--nb-shadow-lg);
+  transform: translate(-1px, -1px);
+}
+
+/* Tab aktif: latar pink, terlihat "tertekan/terpilih" (bayangan menyusut +
+ * geser mengikuti arah bayangan). Tangani penanda .active maupun
+ * aria-selected="true" karena keduanya dipakai pada markup. */
+.filter-btn.active,
+.filter-btn[aria-selected="true"] {
+  background: var(--nb-pink);
+  color: var(--nb-black);
+  box-shadow: var(--nb-shadow-press);
+  transform: translate(2px, 2px);
+}
+
+/* Pertahankan tampilan "tertekan" tab aktif meskipun dihover/difokus. */
+.filter-btn.active:hover,
+.filter-btn[aria-selected="true"]:hover,
+.filter-btn.active:focus-visible,
+.filter-btn[aria-selected="true"]:focus-visible {
+  background: var(--nb-pink);
+  box-shadow: var(--nb-shadow-press);
+  transform: translate(2px, 2px);
+}
+
+/* ---------------------------------------------------------------------------
+ * Summary — Neobrutalism
+ *
+ * Badge/kartu kecil berborder hitam tebal + hard shadow. Angka memakai bobot
+ * heavy (900); teks sekunder --nb-muted.
+ * ------------------------------------------------------------------------- */
+#task-summary {
+  display: inline-block;
+}
+
+.summary-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--nb-font);
+  font-size: 0.9rem;
+  font-weight: var(--nb-weight-bold);
+  color: var(--nb-black);
+  background: var(--nb-yellow);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+}
+
+/* Total: angka ditonjolkan dengan bobot heavy. */
+.summary-total {
+  font-weight: var(--nb-weight-heavy);
+  color: var(--nb-black);
+}
+
+.summary-separator {
+  margin: 0 var(--space-xs);
+  color: var(--nb-black);
+}
+
+/* Teks sekunder lebih kalem. */
+.summary-incomplete {
+  font-weight: var(--nb-weight-heavy);
+  color: var(--nb-muted);
+}
+
+/* ---------------------------------------------------------------------------
+ * Task list — Neobrutalism
+ *
+ * Susunan vertikal kartu dengan jarak konsisten dan lega agar hard shadow
+ * setiap item terlihat jelas.
+ * ------------------------------------------------------------------------- */
+#task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* Empty-state: blok kartu Neobrutalism, teks tebal, latar kuning muda. */
+.task-list-empty {
+  text-align: center;
+  padding: var(--space-xl) var(--space-lg);
+  font-family: var(--nb-font);
+  font-weight: var(--nb-weight-bold);
+  color: var(--nb-black);
+  background: #fffbcc; /* --nb-yellow muda */
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+}
+
+/* ---------------------------------------------------------------------------
+ * Task item — normal mode (Neobrutalism)
+ *
+ * Setiap item adalah kartu .nb-card (border hitam tebal + hard shadow).
+ * Jarak antar item diatur lega oleh #task-list gap agar bayangan terlihat.
+ * ------------------------------------------------------------------------- */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  /* Pola kartu Neobrutalism (reuse .nb-card tokens) */
+  background: var(--nb-white);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+}
+
+/* Checkbox/toggle: kotak berborder hitam tebal; saat selesai isi penuh
+ * --nb-green dengan tanda centang hitam. appearance:none agar kotak dan
+ * centang sepenuhnya dikontrol oleh CSS. */
+.task-item__toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  margin: 0;
+  cursor: pointer;
+  background: var(--nb-white);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow-press);
+  transition: background-color 80ms ease;
+}
+
+/* Centang hitam (dibentuk dari dua garis border), tersembunyi saat belum
+ * dicentang. */
+.task-item__toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 7px;
+  width: 7px;
+  height: 13px;
+  border: solid var(--nb-black);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+
+/* Saat selesai (checked): isi penuh hijau + tampilkan centang hitam. */
+.task-item__toggle:checked {
+  background: var(--nb-green);
+}
+
+.task-item__toggle:checked::after {
+  opacity: 1;
+}
+
+.task-item__toggle:focus-visible {
+  outline: var(--nb-border-width) solid var(--nb-black);
+  outline-offset: 2px;
+}
+
+.task-item__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--nb-black);
+  font-weight: var(--nb-weight-bold);
+  word-break: break-word;
+}
+
+/* Task selesai: judul strikethrough + warna muted (requirement 2.3, 3.2) */
+.task-item.completed .task-item__title {
+  text-decoration: line-through;
+  color: var(--nb-muted);
+}
+
+/* Tombol aksi: reuse pola .nb-button (border hitam tebal + hard shadow).
+ * Edit beraksen cyan, Hapus beraksen merah. */
+.task-item__edit-btn,
+.task-item__delete-btn {
+  flex: 0 0 auto;
+  min-height: var(--touch-target);
+  padding: 8px 14px;
+  font-family: var(--nb-font);
+  font-weight: var(--nb-weight-bold);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: var(--nb-black);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.task-item__edit-btn:hover,
+.task-item__delete-btn:hover {
+  box-shadow: var(--nb-shadow-lg);
+  transform: translate(-1px, -1px);
+}
+
+.task-item__edit-btn:active,
+.task-item__delete-btn:active {
+  box-shadow: var(--nb-shadow-press);
+  transform: translate(2px, 2px);
+}
+
+.task-item__edit-btn:focus-visible,
+.task-item__delete-btn:focus-visible {
+  outline: var(--nb-border-width) solid var(--nb-black);
+  outline-offset: 2px;
+  box-shadow: var(--nb-shadow-lg);
+  transform: translate(-1px, -1px);
+}
+
+/* Edit: aksen cyan */
+.task-item__edit-btn {
+  background: var(--nb-cyan);
+}
+
+/* Hapus: aksen merah */
+.task-item__delete-btn {
+  background: var(--nb-red);
+}
+
+/* ---------------------------------------------------------------------------
+ * Task item — edit mode (Neobrutalism)
+ *
+ * Input inline bergaya sama seperti Task_Form (border tebal + hard shadow),
+ * tombol Simpan (--nb-green) dan Batal (--nb-white).
+ * ------------------------------------------------------------------------- */
+.task-item--editing {
+  flex-wrap: wrap;
+}
+
+.task-item__edit-input {
+  flex: 1 1 100%;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 8px var(--space-md);
+  font-family: var(--nb-font);
+  font-weight: var(--nb-weight-bold);
+  font-size: 1rem;
+  color: var(--nb-black);
+  background: var(--nb-white);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+/* Fokus: kesan "ditekan" (geser mengikuti arah bayangan, bayangan menyusut) */
+.task-item__edit-input:focus-visible {
+  outline: none;
+  box-shadow: var(--nb-shadow-press);
+  transform: translate(2px, 2px);
+}
+
+.task-item__edit-input[aria-invalid="true"] {
+  border-color: var(--nb-red);
+}
+
+.task-item__save-btn,
+.task-item__cancel-btn {
+  flex: 0 0 auto;
+  min-height: var(--touch-target);
+  min-width: 80px;
+  padding: 8px var(--space-lg);
+  font-family: var(--nb-font);
+  font-weight: var(--nb-weight-bold);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  color: var(--nb-black);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow);
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.task-item__save-btn:hover,
+.task-item__cancel-btn:hover {
+  box-shadow: var(--nb-shadow-lg);
+  transform: translate(-1px, -1px);
+}
+
+.task-item__save-btn:active,
+.task-item__cancel-btn:active {
+  box-shadow: var(--nb-shadow-press);
+  transform: translate(2px, 2px);
+}
+
+.task-item__save-btn:focus-visible,
+.task-item__cancel-btn:focus-visible {
+  outline: var(--nb-border-width) solid var(--nb-black);
+  outline-offset: 2px;
+  box-shadow: var(--nb-shadow-lg);
+  transform: translate(-1px, -1px);
+}
+
+/* Simpan: aksen hijau */
+.task-item__save-btn {
+  background: var(--nb-green);
+}
+
+/* Batal: putih */
+.task-item__cancel-btn {
+  background: var(--nb-white);
+}
+
+/* Edit-mode inline error occupies full width below the input row.
+ * Aksen merah Neobrutalism, teks tebal. */
+.task-item__error {
+  flex: 1 1 100%;
+  margin: var(--space-xs) 0 0;
+  color: var(--nb-red);
+  font-weight: var(--nb-weight-bold);
+}
+
+.task-item__error[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Toast notifications (operation errors)
+ * ------------------------------------------------------------------------- */
+#toast-container {
+  position: fixed;
+  bottom: var(--space-lg);
+  right: var(--space-lg);
+  left: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.toast {
+  /* Toast error Neobrutalism: kartu kecil di pojok, kontras tinggi.
+   * Latar pink tegas, teks hitam tebal, border hitam tebal, hard shadow lg —
+   * tanpa blur maupun gradien. */
+  max-width: 360px;
+  padding: var(--space-md) var(--space-lg);
+  background-color: var(--nb-pink);
+  color: var(--nb-black);
+  font-family: var(--nb-font);
+  font-weight: var(--nb-weight-bold);
+  font-size: 0.9rem;
+  border: var(--nb-border);
+  border-radius: var(--nb-radius);
+  box-shadow: var(--nb-shadow-lg); /* hard shadow, tanpa blur */
+  pointer-events: auto;
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion preferences
+ * ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Responsive — narrow screens
+ * ------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  #app {
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+  }
+
+  .hero-art {
+    width: 65%;
+    max-width: 180px;
+  }
+
+  .form-group {
+    flex-direction: column;
+  }
+
+  #add-task-btn {
+    width: 100%;
+  }
+
+  .task-item__edit-input {
+    flex-basis: 100%;
+  }
+
+  #toast-container {
+    align-items: stretch;
+  }
+
+  .toast {
+    max-width: none;
+  }
+}

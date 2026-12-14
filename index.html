@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daftar Tugas</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Banner peringatan (localStorage tidak tersedia / error) -->
+      <div id="notification-banner" class="notification-banner" role="alert" aria-live="polite" hidden></div>
+
+      <header>
+        <h1>Daftar Tugas</h1>
+
+        <!-- Ilustrasi dekoratif: buku dengan pena di atasnya (gaya Neobrutalism) -->
+        <div class="header-illustration" aria-hidden="true">
+          <svg
+            class="hero-art"
+            viewBox="0 0 200 170"
+            role="img"
+            aria-hidden="true"
+            focusable="false"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- Pena (diagonal, melintang di atas buku) -->
+            <g class="art-pen">
+              <!-- Badan pena -->
+              <rect
+                x="40" y="18" width="118" height="20" rx="4"
+                transform="rotate(-18 99 28)"
+                fill="var(--nb-cyan)"
+              />
+              <!-- Pita/grip -->
+              <rect
+                x="64" y="18" width="12" height="20"
+                transform="rotate(-18 70 28)"
+                fill="var(--nb-pink)"
+              />
+              <!-- Ujung nib (segitiga) -->
+              <polygon
+                points="150,40 174,30 158,52"
+                transform="rotate(-18 160 40)"
+                fill="var(--nb-yellow)"
+              />
+              <!-- Titik ujung nib -->
+              <circle cx="170" cy="44" r="3.5" fill="var(--nb-black)" />
+            </g>
+
+            <!-- Buku terbuka -->
+            <g class="art-book">
+              <!-- Halaman kiri -->
+              <path d="M100 70 L30 60 Q22 59 22 67 L22 138 Q22 146 30 147 L100 157 Z"
+                    fill="var(--nb-white)" />
+              <!-- Halaman kanan -->
+              <path d="M100 70 L170 60 Q178 59 178 67 L178 138 Q178 146 170 147 L100 157 Z"
+                    fill="var(--nb-white)" />
+              <!-- Punggung buku -->
+              <rect x="96" y="70" width="8" height="87" fill="var(--nb-yellow)" />
+
+              <!-- Garis teks halaman kiri -->
+              <line x1="36" y1="82" x2="88" y2="89" />
+              <line x1="36" y1="98" x2="88" y2="105" />
+              <line x1="36" y1="114" x2="88" y2="121" />
+              <line x1="36" y1="130" x2="72" y2="135" />
+              <!-- Garis teks halaman kanan -->
+              <line x1="112" y1="89" x2="164" y2="82" />
+              <line x1="112" y1="105" x2="164" y2="98" />
+              <line x1="112" y1="121" x2="164" y2="114" />
+              <line x1="112" y1="135" x2="148" y2="130" />
+            </g>
+          </svg>
+        </div>
+      </header>
+
+      <main>
+        <!-- Form tambah tugas -->
+        <section id="task-form-section" aria-label="Tambah tugas baru">
+          <form id="task-form" novalidate>
+            <div class="form-group">
+              <label for="task-input" class="visually-hidden">Judul tugas baru</label>
+              <input
+                type="text"
+                id="task-input"
+                name="task-input"
+                placeholder="Tambahkan tugas baru..."
+                maxlength="50"
+                autocomplete="off"
+                aria-describedby="task-input-error"
+              />
+              <button type="submit" id="add-task-btn">Tambah</button>
+            </div>
+            <p id="task-input-error" class="error-message" role="alert" aria-live="polite" hidden></p>
+          </form>
+        </section>
+
+        <!-- Filter bar -->
+        <section id="filter-bar-section" aria-label="Filter tugas">
+          <div id="filter-bar" role="tablist">
+            <button
+              type="button"
+              class="filter-btn active"
+              data-filter="all"
+              role="tab"
+              aria-selected="true"
+            >Semua</button>
+            <button
+              type="button"
+              class="filter-btn"
+              data-filter="active"
+              role="tab"
+              aria-selected="false"
+            >Belum Selesai</button>
+            <button
+              type="button"
+              class="filter-btn"
+              data-filter="completed"
+              role="tab"
+              aria-selected="false"
+            >Selesai</button>
+          </div>
+        </section>
+
+        <!-- Ringkasan status -->
+        <section id="summary-section" aria-label="Ringkasan tugas">
+          <div id="task-summary"></div>
+        </section>
+
+        <!-- Daftar tugas -->
+        <section id="task-list-section" aria-label="Daftar tugas">
+          <ul id="task-list" role="list"></ul>
+        </section>
+      </main>
+
+      <!-- Toast notifikasi (error operasi) -->
+      <div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
